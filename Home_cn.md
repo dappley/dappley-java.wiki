@@ -13,7 +13,7 @@ dependencies {
     implementation 'com.dappley:android-sdk:0.2-alpha'
 }
 ```
-更多安装指引参考[Android 使用教程](android_tutorial_cn)。
+更多安装指引参考[Android 安装教程](android_setup_cn)。
 
 ### 快速上手
 android-sdk提供了钱包地址生成、导入；账户未花费交易及余额查询；交易转账功能（与链节点通信）的功能，APP中只需要将SDK接入项目，调用其中提供的开放接口即可。
@@ -37,10 +37,11 @@ SDK提供一个全局实例，例如创建钱包：
 ```java
 Wallet wallet = Dappley.createWallet();
 ```
-其他更详细的用法参见[Android使用教程](android_tutorial_cn)。
+其他更详细的用法参见[Android 使用教程](android_tutorial_cn)。
 
 ## FAQ
 具体参见[FAQ](FAQ_cn)
 
 ## 致谢
 * [MMKV](https://github.com/Tencent/MMKV)
+* [web3j](https://github.com/web3j/web3j)
