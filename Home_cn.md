@@ -6,5 +6,41 @@ English versioned document see [Home](home).
 ## Android指南
 DappleyAndroid是Dappley项目在Android平台上的SDK。
 
+### 安装引入
+推荐使用Maven：
+```xml
+dependencies {
+    implementation 'com.dappley:android-sdk:0.2-alpha'
+}
+```
+更多安装指引参考[Android 使用教程](android_tutorial_cn)。
+
+### 快速上手
+android-sdk提供了钱包地址生成、导入；账户未花费交易及余额查询；交易转账功能（与链节点通信）的功能，APP中只需要将SDK接入项目，调用其中提供的开放接口即可。
+
+APP接入SDK后，需在Activity或Application中调用初始化代码，且应当仅调用一次，建议在Application中调用init函数，初始化示例：
+
+```java
+public class AppData extends Application {
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+
+        // register dappley service
+        Dappley.init(getApplicationContext(), Dappley.DataMode.REMOTE_ONLINE);
+    }
+}
+```
+SDK提供一个全局实例，例如创建钱包：
+
+```java
+Wallet wallet = Dappley.createWallet();
+```
+其他更详细的用法参见[Android使用教程](android_tutorial_cn)。
+
+## FAQ
+具体参见[FAQ](FAQ_cn)
+
 ## 致谢
 * [MMKV](https://github.com/Tencent/MMKV)
