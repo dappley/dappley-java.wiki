@@ -3,11 +3,11 @@ Dappley公链项目Java生态应用接入SDK。
 
 English versioned document see [Home](home).
 
-## Android指南
-DappleyAndroid是Dappley项目在Android平台上的SDK。
+## Android SDK指南
+dappley-android-sdk是Dappley项目在Android平台上的SDK。
 
 ### 安装引入
-推荐使用Maven：
+推荐使用Gradle/Maven：
 ```xml
 dependencies {
     implementation 'com.dappley:android-sdk:0.2-alpha'
@@ -39,9 +39,44 @@ Wallet wallet = Dappley.createWallet();
 ```
 其他更详细的用法参见[Android 使用教程](android_tutorial_cn)。
 
+## Java SDK指南
+dappley-java-sdk是Dappley项目在Java平台上的SDK。
+
+### 安装引入
+推荐使用Gradle/Maven：
+```xml
+dependencies {
+    implementation 'com.dappley:java-sdk:0.1-alpha'
+}
+```
+更多安装指引参考[Java 安装教程](java_setup_cn)。
+
+### 快速上手
+java-sdk同Android平台接口一样，提供了诸多与Dappley链相关的开放接口。
+
+Java应用接入SDK后，需在Application中调用初始化代码，且应当仅调用一次，例如SpringBoot框架中应在SpringBootApplication中调用init函数。初始化示例：
+
+```java
+@SpringBootApplication
+public class DemoApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(DemoApplication.class, args);
+        Dappley.init(Dappley.DataMode.REMOTE_ONLINE);
+    }
+}
+```
+
+SDK提供一个全局实例，例如创建钱包：
+
+```java
+Wallet wallet = Dappley.createWallet();
+```
+其他更详细的用法参见[Java 使用教程](java_tutorial_cn)。
+
 ## FAQ
 具体参见[FAQ](FAQ_cn)
 
 ## 致谢
 * [MMKV](https://github.com/Tencent/MMKV)
 * [web3j](https://github.com/web3j/web3j)
+* [TodayStepCounter](https://github.com/jiahongfei/TodayStepCounter)
