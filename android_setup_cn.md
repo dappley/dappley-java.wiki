@@ -6,14 +6,20 @@ Android SDK提供了接入功能：钱包地址生成、导入；账户未花费
 
 ### 基本要求
 
-* 支持助记词功能需要在API level 19以上平台运行；
-* 无助记词功能需要在API level16 以上平台运行。
+* 需要在API level16 以上平台运行。
 
 ### 安装引入
 
-#### 通过maven（推荐）
-
-在项目app模块build.gradle文件里里面添加依赖：
+#### 通过Gradle（推荐）
+1、添加jcenter仓库，在项目的build.gradle文件中添加仓库配置：
+```xml
+allprojects {
+    repositories {
+        jcenter()
+    }
+}
+```
+2、在项目app模块build.gradle文件里里面添加依赖：
 ```xml
 dependencies {
     implementation 'com.dappley:android-sdk:0.2-alpha'
@@ -23,7 +29,7 @@ dependencies {
 
 #### 通过引用SDK源码
 
-从[项目主页](https://github.com/dappley/dappley-java)下载项目最新源码，将其中的sdk目录拷贝至开发者项目中，在项目app模块build.gradle文件里里面添加依赖：
+从[项目主页](https://github.com/dappley/dappley-java)下载项目最新源码，将其中的sdk目录拷贝至开发者项目中，在项目app模块build.gradle文件里面添加依赖：
 ```xml
 dependencies {
     implementation project(':sdk')
