@@ -1,0 +1,235 @@
+# Java SDK
+Java SDK提供了接入功能：钱包地址生成、导入；账户未花费交易及余额查询；交易转账功能（与链节点通信）等。
+
+## 初始化
+
+项目接入SDK后，需在Application中调用初始化代码，且应当仅调用一次，例如SpringBoot框架中应在SpringBootApplication中调用init函数。
+
+> com.dappley.java.sdk.Dappley#init(DataMode dataMode) 
+
+方法参数dataMode取值有Dappley.DataMode.REMOTE_ONLINE或Dappley.DataMode.LOCAL_STORAGE。
+
+其中：
+- DataMode.REMOTE_ONLINE表示应用端不存储链相关的数据，所有数据以远程在线节点数据为准；
+- DataMode.LOCAL_STORAGE表示使用本地数据库存储Block相关的数据，在余额查询和构建交易数据体的时候也会优先使用本地数据库的数据本地数据模式的代码尚未开发完成，建议使用REMOTE_ONLIN远程数据模式。
+
+初始化示例：
+
+```java
+@SpringBootApplication
+public class DemoApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(DemoApplication.class, args);
+        Dappley.init(Dappley.DataMode.REMOTE_ONLINE);
+    }
+}
+
+```
+
+## API
+
+### 创建钱包
+
+> com.dappley.android.sdk.Dappley#createWallet()
+
+支持随机生成12个单词的助记词组，并生成相应的公私钥、钱包地址address：
+
+```java
+Wallet wallet = Dappley.createWallet();
+```
+助记词组为12个单词组成，中间有11个空格。开发者应当提醒用户正确存储助记词、私钥信息，如有必要，应让用户确认生成钱包操作，比如：将助记词打乱让用户重新排序、让用户复写私钥的前N位等方式，以确认用户操作谨慎、有效。
+
+钱包基础信息管理需要开发者自行完成，SDK中提供了钱包加密、解密的接口，可供开发者使用，切勿将钱包信息明文存储在数据库中。
+
+### 从助记词恢复钱包
+
+> com.dappley.android.sdk.Dappley#importWalletFromMnemonic(String mnemonic)
+
+支持从助记词组恢复钱包数据，并生成相应的公私钥、钱包地址address：
+
+```java
+String mnemonic = "figure light wasp oil buzz method comic jewel mammal vendor ceiling adapt";
+Wallet wallet = Dappley.importWalletFromMnemonic(mnemonic);
+log.info("wallet: " + wallet.toString());
+```
+
+### 从私钥恢复钱包
+
+> com.dappley.android.sdk.Dappley#importWalletFromPrivateKey(String privateKey)
+
+支持从私钥恢复钱包数据,私钥的格式为16进制字符串。注意，从私钥恢复的钱包数据后续将无法使用及备份助记词，即不支持由私钥推导助记词。
+
+```java
+String privateKey = "7b6b69332e1877c00004121d9dfeab55fb12bf1b3f74b1a5ef7635c0c48d6b1d";
+Wallet walletPrivate = Dappley.importWalletFromPrivateKey(privateKey);
+log.info("walletPrivate: " + walletPrivate.toString());
+```
+
+### 验证钱包地址有效性
+
+> com.dappley.android.sdk.Dappley#validateAddress(String address)
+
+对传入的地址有效性进行校验，当返回值为true时表示该地址符合Dappley公链用户地址规范。
+
+该接口主要应用在账户间转账时，对用户输入的收款账户地址进行初步校验。
+
+```java
+String address = "dZMupn1PaT2yJW9t9BFJjHMszWXwKWmBzX";
+boolean isAddress = Dappley.validateAddress(address);
+log.info("isAddress: " + isAddress);
+```
+### 验证合约地址有效性
+
+> com.dappley.android.sdk.Dappley#validateContractAddress(String address)
+
+对传入的地址有效性进行校验，当返回值为true时表示该地址符合Dappley公链合约地址规范。
+
+该接口主要应用在智能合约调用时，对智能合约地址进行初步校验。
+
+```java
+String contractAddress = "cXuhH7BZKHuMAGtLkqyzGZWSBBSWqm19KY";
+boolean isContractAddress = Dappley.validateContractAddress(contractAddress);
+log.info("isContractAddress: " + isContractAddress);
+```
+### 公钥hash转钱包地址
+
+> com.dappley.android.sdk.Dappley#publicKeyToAddress(byte[] pubKeyHash)
+
+个别场景中需要将UTXO中的账户地址进行显示时，可使用本接口将publicKeyHash转换为address。
+
+### 查询账户余额
+
+> com.dappley.android.sdk.Dappley#getWalletBalance(String address)
+
+对当前地址在链中的余额进行查询，返回值为BigInteger对象。
+
+```java
+String address = "dZMupn1PaT2yJW9t9BFJjHMszWXwKWmBzX";
+BigInteger balance = Dappley.getWalletBalance(address);
+log.info("balance: " + balance.toString());
+```
+
+### 查询多个账户余额
+
+> com.dappley.android.sdk.Dappley#getWalletBalances(List<Wallet> wallets)
+
+支持对一组钱包进行余额查询，查询后的余额将存放入钱包的balance属性中。
+
+```java
+List<Wallet> walletList = new ArrayList<>(2);
+walletList.add(Dappley.createWallet());
+walletList.add(Dappley.createWallet());
+walletList = Dappley.getWalletBalances(walletList);
+log.info("walletList: " + walletList.toString());
+```
+### 查询账户UTXO
+
+> com.dappley.android.sdk.Dappley#getUtxos(String address, int pageIndex, int pageSize)
+
+支持按账户查询UTXO列表信息，在必要的场合可以调用本接口展示账户余额详情。
+
+```java
+String address = "dastXXWLe5pxbRYFhcyUq8T3wb5srWkHKa";
+List<Utxo> utxos = Dappley.getUtxos(address, 1, 10);
+log.info("utxos size:" + utxos.size());
+```
+返回值为Utxo列表，包含交易id、公钥hash、数量和索引值。
+
+### 普通转账交易
+
+> com.dappley.android.sdk.Dappley#sendTransaction(String fromAddress, String toAddress, BigInteger amount, BigInteger privateKey)
+
+从fromAddress向toAddress进行定额转账，收转地址均为Dappley钱包地址，amount表示转出的数量。
+
+```java
+String from = "dastXXWLe5pxbRYFhcyUq8T3wb5srWkHKa";
+String to = "dW9JqNxJ4T39MmTPx5imuS1LopsGzrXj9X";
+BigInteger amount = new BigInteger("1");
+BigInteger privateKey = new BigInteger("300c0338c4b0d49edc66113e3584e04c6b907f9ded711d396d522aae6a79be1a", 16);
+boolean isSuccess = Dappley.sendTransaction(from, to, amount, privateKey);
+log.info("sendTransaction isSuccess:" + isSuccess);
+```
+
+返回值为true时表示转账成功。由于转账提交至链节点后，还需经过验证及打包阶段，其耗时不可评测，因此，接口中的转账成功仅代表数据已提交至链节点，余额及收款账户中可能不会及时发生变化，开发者需要做好用户端的信息提示。
+
+转账过程可能会受到网络通信影响，建议做好异常处理。
+
+### 智能合约交易
+> com.dappley.android.sdk.Dappley#sendTransactionWithContract(String fromAddress, String contractAddress, BigInteger fee, BigInteger privateKey, String contract)
+
+从fromAddress调用contract，其中：
+- contractAddress为合约地址;
+- contract为合约调用内容;
+- fee为交易费用，目前还未做限制。
+
+一个使用步数兑换代币的合约调用示例：
+```java
+String from = "dastXXWLe5pxbRYFhcyUq8T3wb5srWkHKa";
+String toContract = "cXuhH7BZKHuMAGtLkqyzGZWSBBSWqm19KY";
+BigInteger fee = new BigInteger("1");
+BigInteger privateKey = new BigInteger("300c0338c4b0d49edc66113e3584e04c6b907f9ded711d396d522aae6a79be1a", 16);
+String contract = "{\"function\":\"record\",\"args\":[\"%s\",\"%d\"]}";
+contract = String.format(contract, from, 1);
+boolean isSuccess = Dappley.sendTransactionWithContract(from, toContract, fee, privateKey, contract);
+log.info("sendTransactionWithContract isSuccess:" + isSuccess);
+```
+
+### 注册钱包地址
+
+> com.dappley.android.sdk.Dappley#addAddress(String address)
+
+应用采用Dappley.DataMode.LOCAL_STORAGE模式时，新增钱包地址时应通知此接口，以及时下载相应的交易、余额数据。
+
+```java
+Dappley.addAddress(wallet.getAddress());
+```
+
+通常在用户创建新钱包、导入钱包时调用addAddress接口。
+
+### 移除钱包地址
+
+> com.dappley.android.sdk.Dappley#removeAddress(String address)
+
+应用采用Dappley.DataMode.LOCAL_STORAGE模式时，移除旧钱包地址时应通知此接口，以及时删除关联的交易、余额数据，释放存储空间。
+
+```java
+Dappley.removeAddress(wallet.getAddress());
+```
+
+### 钱包加密存储
+
+> com.dappley.android.sdk.Dappley#encryptWallet(Wallet wallet, String password)
+
+应用存储钱包数据时，应采用加密的方式以保证秘钥、助记词等形式不会明文存储，Dappley Java SDK提供了AES加密方法加密接口，可以直接将钱包助记词和私钥加密成易于存储的字符串数据，开发者在外存或数据库中保存好加密后的钱包信息即可。
+
+password建议让用户实时输入，并且password本身不应在设备上存储，这样才能充分降低已加密的钱包信息被破解的风险。
+
+### 钱包数据解密
+
+> com.dappley.android.sdk.Dappley#decryptWallet(Wallet wallet, String password)
+
+应用调用此接口可将已加密的钱包数据恢复成Wallet对象。方法参数：
+
+1. wallet: 由encryptWallet接口加密后生成的钱包对象，其中钱包和私钥字段为空，钱包和私钥已加密数据字段一般有内容；
+2. password: 应与encryptWallet接口中的password保持一致。
+
+返回值（钱包内的私钥或助记词）可能有两种类型：
+
+1. null: 表示password不正确，无法解密；
+2. not null value: 表示password正确，信息已解密成功。
+
+使用示例：
+
+```java
+String mnemonic = "figure light wasp oil buzz method comic jewel mammal vendor ceiling adapt";
+Wallet wallet = Dappley.importWalletFromMnemonic(mnemonic);
+// encrypt wallet
+wallet = Dappley.encryptWallet(wallet, "123456");
+log.info("encrypted wallet: " + wallet.toString());
+// decrypt wallet
+wallet = Dappley.decryptWallet(wallet, "123456");
+log.info("decrypted wallet: " + wallet.toString());
+```
+
+## 开发者Demo
+[钱包Java SDK](https://github.com/dappley/dappley-java/tree/master/java/DappleyJavaSdk)项目包含了dappley-java-sdk提供的接口使用示例java-sdk-demo，开发者可以下载项目进行体验。
