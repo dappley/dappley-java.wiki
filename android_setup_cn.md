@@ -19,7 +19,7 @@ allprojects {
     }
 }
 ```
-2、在项目app模块build.gradle文件里里面添加依赖：
+2、在项目app模块build.gradle文件里面添加依赖：
 ```xml
 dependencies {
     implementation 'com.dappley:android-sdk:0.2-alpha'

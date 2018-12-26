@@ -33,7 +33,7 @@ APP接入SDK后，需在Activity或Application中调用初始化代码，且应�
 2. dataMode： Dappley.DataMode.REMOTE_ONLINE或Dappley.DataMode.LOCAL_STORAGE。
 
 其中：
-- DataMode.REMOTE_ONLINE表示客户端不存储链相关的数据，所有数据已远程在线节点数据为准；
+- DataMode.REMOTE_ONLINE表示客户端不存储链相关的数据，所有数据以远程在线节点数据为准；
 - DataMode.LOCAL_STORAGE表示本地将存储Block相关的数据，会占用移动设备存储空间，在余额查询和构建交易数据体的时候也会优先使用本地数据库的数据（数据库使用[MMKV](https://github.com/Tencent/MMKV)）。本地数据模式的代码尚不完善，建议使用REMOTE_ONLIN远程数据模式。
 
 

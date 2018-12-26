@@ -23,7 +23,6 @@ public class DemoApplication {
         Dappley.init(Dappley.DataMode.REMOTE_ONLINE);
     }
 }
-
 ```
 
 ## API
