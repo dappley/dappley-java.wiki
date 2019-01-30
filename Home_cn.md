@@ -80,3 +80,4 @@ Wallet wallet = Dappley.createWallet();
 * [MMKV](https://github.com/Tencent/MMKV)
 * [web3j](https://github.com/web3j/web3j)
 * [TodayStepCounter](https://github.com/jiahongfei/TodayStepCounter)
+* [Google Fit](https://www.google.com/fit)

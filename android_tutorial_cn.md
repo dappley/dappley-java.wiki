@@ -64,6 +64,11 @@ public class AppData extends Application {
 ```java
 Wallet wallet = Dappley.createWallet();
 ```
+如需指定助记词为简体/繁体中文，可以传入语言参数（默认为英文）：
+```java
+Wallet wallet = Dappley.createWallet(MnemonicLanguage.ZH_CN);
+Wallet wallet = Dappley.createWallet(MnemonicLanguage.ZH_TW);
+```
 助记词组为12个单词组成，中间有11个空格。开发者应当提醒用户正确存储助记词、私钥信息，如有必要，应让用户确认生成钱包操作，比如：将助记词打乱让用户重新排序、让用户复写私钥的前N位等方式，以确认用户操作谨慎、有效。
 
 钱包基础信息管理需要开发者自行完成，SDK中提供了钱包加密、解密的接口，可供开发者使用，切勿将钱包信息明文存储在设备上。
@@ -76,6 +81,10 @@ Wallet wallet = Dappley.createWallet();
 
 ```java
 Wallet wallet = Dappley.importWalletFromMnemonic(etMnemonic.getText().toString());
+```
+如需指定助记词的语言类型，可以传入语言参数MnemonicLanguage（默认为英文）：
+```java
+Wallet wallet = Dappley.importWalletFromMnemonic(etMnemonic.getText().toString(), MnemonicLanguage.ZH_CN);
 ```
 
 ### 从私钥恢复钱包
