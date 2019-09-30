@@ -55,7 +55,7 @@ Via Gradle or Maven:
 
 ```xml
 dependencies {
-    implementation 'com.dappley:java-sdk:0.1-alpha'
+    implementation 'com.dappley:java-sdk:0.10-alpha'
 }
 ```
 For more installation guides, see [Java SDK Setup](java_setup)。

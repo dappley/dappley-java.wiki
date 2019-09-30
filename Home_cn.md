@@ -46,7 +46,7 @@ dappley-java-sdk是Dappley项目在Java平台上的SDK。
 推荐使用Gradle/Maven：
 ```xml
 dependencies {
-    implementation 'com.dappley:java-sdk:0.1-alpha'
+    implementation 'com.dappley:java-sdk:0.10-alpha'
 }
 ```
 更多安装指引参考[Java 安装教程](java_setup_cn)。

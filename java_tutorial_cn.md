@@ -246,5 +246,70 @@ wallet = Dappley.decryptWallet(wallet, "123456");
 log.info("decrypted wallet: " + wallet.toString());
 ```
 
+### 评估合约执行所需的Gas用量
+
+> com.dappley.java.sdk.Dappley#estimateGas(String fromAddress, BigInteger privateKey, String contractAddress, String contract)
+
+评估智能合约执行过程中消费的Gas数量，返回值仅是模拟执行时的用量，一般情况下与正式执行时的用量没有偏差，为保证合约能够顺利执行，建议传入比评估值更高的GasLimit。
+
+```java
+String from = "dastXXWLe5pxbRYFhcyUq8T3wb5srWkHKa";
+String toContract = "cWU5kmWy6iXVPkgvpegdLzS9ahinouUnue";
+BigInteger privateKey = new BigInteger("300c0338c4b0d49edc66113e3584e04c6b907f9ded711d396d522aae6a79be1a", 16);
+String contract = "{\"function\":\"put_sign\",\"args\":[\"key\",\"value\"]}";
+contract = String.format(contract, from, 10);
+BigInteger gasLimit = Dappley.estimateGas(from, privateKey, toContract, contract);
+if (gasLimit != null) {
+    log.info("gasLimit: " + gasLimit.toString());
+} else {
+    log.info("estimateGas failed");
+}
+```
+
+通常在智能合约交易构建时调用estimateGas接口来评估Gas大概的用量，然后将返回值gasLimit作为构建智能合约交易的参数GasLimit。
+
+### 查询Gas单价
+
+> com.dappley.java.sdk.Dappley#getGasPrice()
+
+查询当前时间区块链中的Gas单价。
+
+```java
+BigInteger gasPrice = Dappley.getGasPrice();
+if (gasPrice != null) {
+    log.info("gasPrice: " + gasPrice.toString());
+} else {
+    log.info("getGasPrice failed");
+}
+```
+
+通常在智能合约交易构建时调用getGasPrice接口来查询当前的GasPrice，然后将返回值作为构建智能合约交易的参数GasPrice。
+
+### 查询合约内存储的数据
+
+> com.dappley.java.sdk.Dappley#contractQuery(String contractAddress, String key, String value)
+
+查询存储在合约中的数据，所传入的合约地址需支持数据存储（否则查询不到数据）。在下面的示例中，已提前将数据通过合约的put方法存入区块链中，合约查询示例如：
+
+```java
+String contractAddress = "cWU5kmWy6iXVPkgvpegdLzS9ahinouUnue";
+String key = "file-name";
+String value = "SHA-1-sign";
+ContractQueryResult contractQueryResult = Dappley.contractQuery(contractAddress, key, null);
+log.info("contractQuery1: resultKey: " + contractQueryResult.getResultKey() + ",resultValue:" + contractQueryResult.getResultValue());
+contractQueryResult = Dappley.contractQuery(contractAddress, null, value);
+log.info("contractQuery2: resultKey: " + contractQueryResult.getResultKey() + ",resultValue:" + contractQueryResult.getResultValue());
+contractQueryResult = Dappley.contractQuery(contractAddress, key, value);
+log.info("contractQuery3: resultKey: " + contractQueryResult.getResultKey() + ",resultValue:" + contractQueryResult.getResultValue());
+```
+
+支持的查询方式有两种：
+
+- 传入了key，则按照key进行查询；
+- 传入了value，没有传key，则按照value查询。
+
+返回值ContractQueryResult包含了resultKey/resultValue字段，如果某个字段为空，则表示相应的数据在链中不存在。
+
+
 ## 开发者Demo
 [钱包Java SDK](https://github.com/dappley/dappley-java/tree/master/java/DappleyJavaSdk)项目包含了dappley-java-sdk提供的接口使用示例java-sdk-demo，开发者可以下载项目进行体验。

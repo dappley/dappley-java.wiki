@@ -31,7 +31,7 @@ repositories {
 2、在项目模块build.gradle文件里面添加依赖：
 ```xml
 dependencies {
-    implementation 'com.dappley:java-sdk:0.1-alpha'
+    implementation 'com.dappley:java-sdk:0.10-alpha'
 }
 ```
 其中0.1-alpha可替换为最新版本号。
@@ -42,11 +42,11 @@ dependencies {
 <dependency>
     <groupId>com.dappley</groupId>
     <artifactId>java-sdk</artifactId>
-    <version>0.1-alpha</version>
+    <version>0.10-alpha</version>
     <type>pom</type>
 </dependency>
 ```
-其中0.1-alpha可替换为最新版本号。
+其中0.10-alpha可替换为最新版本号。
 #### 通过引用SDK源码
 
 从[项目主页](https://github.com/dappley/dappley-java/tree/master/java/DappleyJavaSdk)下载项目最新源码，将其中的java-sdk目录拷贝至开发者项目中，在项目的setting.gradle中添加：
@@ -57,7 +57,7 @@ include 'java-sdk'
 在项目模块build.gradle文件里面添加依赖：
 ```xml
 dependencies {
-    implementation project(':sdk')
+    implementation project(':java-sdk')
 }
 ```
 
