@@ -187,12 +187,15 @@ if (sendTxResult != null) {
 转账过程可能会受到网络通信影响，建议做好异常处理。
 
 ### 智能合约交易
-> com.dappley.java.sdk.Dappley#sendTransactionWithContract(String fromAddress, String contractAddress, BigInteger fee, BigInteger privateKey, String contract)
+> com.dappley.java.sdk.Dappley#sendTransactionWithContract(String fromAddress, String contractAddress, BigInteger fee, BigInteger privateKey, BigInteger tip, BigInteger gasLimit, BigInteger gasPrice, String contract)
 
 从fromAddress调用contract，其中：
 - contractAddress为合约地址;
 - contract为合约调用内容;
-- fee为交易费用，目前还未做限制。
+- fee为转账费用，指由fromAddress转入合约账户的代币;
+- tip为交易费用，目前还未做限制;
+- gasLimit为合约执行预计需要燃烧的Gas最大量;
+- gasPrice为合约执行使用的Gas单价.
 
 一个使用步数兑换代币的合约调用示例：
 ```java
@@ -213,6 +216,7 @@ if (sendTxResult != null) {
     log.info("sendTransactionWithContract failed");
 }
 ```
+如果contract内容为合约部署脚本，且合约能够部署成功，则发送合约交易的返回值SendTxResult将会包含generatedContractAddress，即所部属合约在链中对应的合约账户地址。而普通合约交易返回值中generatedContractAddress则为空。
 
 ### 注册钱包地址
 
