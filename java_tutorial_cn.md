@@ -164,9 +164,12 @@ log.info("utxos size:" + utxos.size());
 
 ### 普通转账交易
 
-> com.dappley.java.sdk.Dappley#sendTransaction(String fromAddress, String toAddress, BigInteger amount, BigInteger privateKey)
+> com.dappley.java.sdk.Dappley#sendTransaction(String fromAddress, String toAddress, BigInteger amount, BigInteger privateKey, BigInteger tip)
 
-从fromAddress向toAddress进行定额转账，收转地址均为Dappley钱包地址，amount表示转出的数量。
+从fromAddress向toAddress进行定额转账，其中：
+- toAddress为收币地址;
+- amount为转账费用，指由fromAddress转入收币地址的代币;
+- tip为交易费用，目前还未做限制.
 
 ```java
 String from = "dastXXWLe5pxbRYFhcyUq8T3wb5srWkHKa";
