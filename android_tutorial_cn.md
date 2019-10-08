@@ -53,6 +53,19 @@ public class AppData extends Application {
 }
 ```
 
+使用DataMode.REMOTE_ONLINE时，需要在本地添加区块链通信节点信息配置文件，一般来说在项目app目录下的assets资源文件夹中。具体为：
+1. 在项目中assets目录下新建文件node.properties（文件名不可更改）
+2. 在node.properties中填入节点信息。
+
+节点信息模板：
+
+```xml
+# config of rpc server info.
+serverIp=192.168.1.61
+serverPort=50051
+```
+
+
 ## API
 
 ### 创建钱包
@@ -191,7 +204,10 @@ List<Utxo> utxos = Dappley.getUtxos(wallet.getAddress(), 1, 10);
 ```java
 boolean isSuccess = false;
 try {
-    isSuccess = Dappley.sendTransaction(wallet.getAddress(), toAddress, amount, wallet.getPrivateKey());
+    SendTxResult sendTxResult = Dappley.sendTransaction(wallet.getAddress(), toAddress, amount, wallet.getPrivateKey(), tip);
+    if (sendTxResult != null) {
+        isSuccess = sendTxResult.isSuccess();
+    }
 } catch (Exception e) {
     Log.e(TAG, "tranfer: ", e);
 }
@@ -207,7 +223,9 @@ try {
 从fromAddress调用contract，其中：
 - contractAddress为合约地址;
 - contract为合约调用内容;
-- fee为交易费用，目前还未做限制。
+- fee为交易费用，目前还未做限制;
+- gasLimit为合约执行预计需要燃烧的Gas最大量;
+- gasPrice为合约执行使用的Gas单价.
 
 一个使用步数兑换代币的合约调用示例：
 ```java
@@ -215,7 +233,10 @@ BigInteger baseFee = new BigInteger("1");
 boolean isSuccess = false;
 try {
     String contract = String.format("{\"function\":\"record\",\"args\":[\"%s\",\"%d\"]}", wallet.getAddress(), stepNum);
-    isSuccess = Dappley.sendTransactionWithContract(wallet.getAddress(), "cXuhH7BZKHuMAGtLkqyzGZWSBBSWqm19KY", baseFee, wallet.getPrivateKey(), contract);
+	SendTxResult sendTxResult = Dappley.sendTransactionWithContract(wallet.getAddress(), "cXuhH7BZKHuMAGtLkqyzGZWSBBSWqm19KY", baseFee, wallet.getPrivateKey(), tip, gasLimit, gasPrice, contract);
+    if (sendTxResult != null) {
+        isSuccess = sendTxResult.isSuccess();
+    }
 } catch (Exception e) {
     Log.e(TAG, "sendTransactionWithContract: ", e);
 }
@@ -274,6 +295,67 @@ if (wallet == null || wallet.getPrivateKey() == null) {
     return true;
 }
 ```
+
+
+### 评估合约执行所需的Gas用量
+
+> com.dappley.android.sdk.Dappley#estimateGas(String fromAddress, BigInteger privateKey, String contractAddress, String contract)
+
+评估智能合约执行过程中消费的Gas数量，返回值仅是模拟执行时的用量，一般情况下与正式执行时的用量没有偏差，为保证合约能够顺利执行，建议传入比评估值更高的GasLimit。
+
+```java
+String toContract = "cWU5kmWy6iXVPkgvpegdLzS9ahinouUnue";
+String contract = "{\"function\":\"put_sign\",\"args\":[\"key\",\"value\"]}";
+contract = String.format(contract, wallet.getAddress(), 10);
+BigInteger gasLimit = Dappley.estimateGas(wallet.getAddress(), wallet.getPrivateKey(), toContract, contract);
+if (gasLimit != null) {
+    Log.info(TAG, "gasLimit: " + gasLimit.toString());
+} else {
+    Log.info(TAG, "estimateGas failed");
+}
+```
+
+通常在智能合约交易构建时调用estimateGas接口来评估Gas大概的用量，然后将返回值gasLimit作为构建智能合约交易的参数GasLimit。
+
+### 查询Gas单价
+
+> com.dappley.android.sdk.Dappley#getGasPrice()
+
+查询当前时间区块链中的Gas单价。
+
+```java
+BigInteger gasPrice = Dappley.getGasPrice();
+Log.info(TAG, "gasPrice: " + gasPrice.toString());
+```
+
+通常在智能合约交易构建时调用getGasPrice接口来查询当前的GasPrice，然后将返回值作为构建智能合约交易的参数GasPrice。
+
+### 查询合约内存储的数据
+
+> com.dappley.android.sdk.Dappley#contractQuery(String contractAddress, String key, String value)
+
+查询存储在合约中的数据，所传入的合约地址需支持数据存储（否则查询不到数据）。在下面的示例中，已提前将数据通过合约的put方法存入区块链中，合约查询示例如：
+
+```java
+String contractAddress = "cWU5kmWy6iXVPkgvpegdLzS9ahinouUnue";
+String key = "file-name";
+String value = "SHA-1-sign";
+ContractQueryResult contractQueryResult = Dappley.contractQuery(contractAddress, key, null);
+Log.info(TAG, "contractQuery1: resultKey: " + contractQueryResult.getResultKey() + ",resultValue:" + contractQueryResult.getResultValue());
+contractQueryResult = Dappley.contractQuery(contractAddress, null, value);
+Log.info(TAG, "contractQuery2: resultKey: " + contractQueryResult.getResultKey() + ",resultValue:" + contractQueryResult.getResultValue());
+contractQueryResult = Dappley.contractQuery(contractAddress, key, value);
+Log.info(TAG, "contractQuery3: resultKey: " + contractQueryResult.getResultKey() + ",resultValue:" + contractQueryResult.getResultValue());
+```
+
+支持的查询方式有两种：
+
+- 传入了key，则按照key进行查询；
+- 传入了value，没有传key，则按照value查询。
+
+返回值ContractQueryResult包含了resultKey/resultValue字段，如果某个字段为空，则表示相应的数据在链中不存在。
+
+
 
 ## 开发者Demo
 [钱包SDK](https://github.com/dappley/dappley-java/tree/master/android/DappleyAndroid/app)项目包含了dappley-android-sdk提供的接口使用示例，开发者可以下载项目进行体验。

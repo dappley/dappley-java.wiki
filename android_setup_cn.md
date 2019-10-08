@@ -6,7 +6,7 @@ Android SDK提供了接入功能：钱包地址生成、导入；账户未花费
 
 ### 基本要求
 
-* 需要在API level16 以上平台运行。
+* 需要在API level17 以上平台运行。
 
 ### 安装引入
 
@@ -22,10 +22,10 @@ allprojects {
 2、在项目app模块build.gradle文件里面添加依赖：
 ```xml
 dependencies {
-    implementation 'com.dappley:android-sdk:0.2-alpha'
+    implementation 'com.dappley:android-sdk:0.3-alpha'
 }
 ```
-其中0.2-alpha可替换为最新版本号。
+其中0.3-alpha可替换为最新版本号。
 
 #### 通过引用SDK源码
 
