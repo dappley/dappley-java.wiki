@@ -31,10 +31,10 @@ repositories {
 2、在项目模块build.gradle文件里面添加依赖：
 ```xml
 dependencies {
-    implementation 'com.dappley:java-sdk:0.10-alpha'
+    implementation 'com.dappley:java-sdk:0.1'
 }
 ```
-其中0.1-alpha可替换为最新版本号。
+其中0.1可替换为最新版本号。
 
 #### 通过Maven
 在项目的Pom.xml中添加依赖：
@@ -42,7 +42,7 @@ dependencies {
 <dependency>
     <groupId>com.dappley</groupId>
     <artifactId>java-sdk</artifactId>
-    <version>0.10-alpha</version>
+    <version>0.1</version>
     <type>pom</type>
 </dependency>
 ```
