@@ -22,10 +22,10 @@ allprojects {
 2、在项目app模块build.gradle文件里面添加依赖：
 ```xml
 dependencies {
-    implementation 'com.dappley:android-sdk:0.1'
+    implementation 'com.dappley:android-sdk:3.1.0'
 }
 ```
-其中0.1可替换为最新版本号。
+其中3.1.0可替换为最新版本号。
 
 #### 通过引用SDK源码
 

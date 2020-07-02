@@ -10,7 +10,7 @@ dappley-android-sdk是Dappley项目在Android平台上的SDK。
 推荐使用Gradle/Maven：
 ```xml
 dependencies {
-    implementation 'com.dappley:android-sdk:0.1'
+    implementation 'com.dappley:android-sdk:3.1.0'
 }
 ```
 更多安装指引参考[Android 安装教程](android_setup_cn)。
@@ -46,7 +46,7 @@ dappley-java-sdk是Dappley项目在Java平台上的SDK。
 推荐使用Gradle/Maven：
 ```xml
 dependencies {
-    implementation 'com.dappley:java-sdk:0.1'
+    implementation 'com.dappley:java-sdk:3.1.0'
 }
 ```
 更多安装指引参考[Java 安装教程](java_setup_cn)。

@@ -10,7 +10,7 @@ The dappley-android-sdk is a sdk for Dappley project on Android platform.
 Via Gradle or Maven:
 ```xml
 dependencies {
-    implementation 'com.dappley:android-sdk:0.2-alpha'
+    implementation 'com.dappley:android-sdk:3.1.0'
 }
 ```
 For more installation guides, see [Android SDK Setup](android_setup).
@@ -55,7 +55,7 @@ Via Gradle or Maven:
 
 ```xml
 dependencies {
-    implementation 'com.dappley:java-sdk:0.10-alpha'
+    implementation 'com.dappley:java-sdk:3.1.0'
 }
 ```
 For more installation guides, see [Java SDK Setup](java_setup)。

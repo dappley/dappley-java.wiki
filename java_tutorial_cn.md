@@ -25,16 +25,24 @@ public class DemoApplication {
 }
 ```
 使用DataMode.REMOTE_ONLINE时，需要在本地添加区块链通信节点信息配置文件，一般来说在项目src目录下的resources资源文件夹中。具体为：
-1. 在项目中新建文件node.properties（文件名不可更改）
-2. 在node.properties中填入节点信息。
+1. 在项目中资源文件夹内新建文件server.conf（文件名必须一致）
+2. 在server.conf中填入节点信息。
 
 节点信息模板：
 
-```xml
-# config of rpc server info.
-serverIp=192.168.1.61
-serverPort=50051
+```json
+[
+    {
+        "host": "192.168.1.61",
+        "port": 50051
+    },
+    {
+        "host": "192.168.1.182",
+        "port": 50051
+    }
+]
 ```
+节点配置信息内容为JSON格式，不支持添加注释或修改数值类型。
 
 
 ## API
