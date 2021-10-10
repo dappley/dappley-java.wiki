@@ -371,6 +371,197 @@ Log.info(TAG, "contractQuery3: resultKey: " + contractQueryResult.getResultKey()
 返回值ContractQueryResult包含了resultKey/resultValue字段，如果某个字段为空，则表示相应的数据在链中不存在。
 
 
+### 蓝牙钱包进行转账交易
+
+> com.dappley.android.sdk.Dappley#sendBleDeviceTransaction(String fromAddress, String toAddress, BigInteger amount,  BigInteger tip, DeviceService deviceService)
+
+从fromAddress向toAddress进行定额转账，其中：
+- toAddress为收币地址;
+- amount为转账费用，指由fromAddress转入收币地址的代币;
+- tip为交易费用;
+- deviceService为硬件服务.
+
+```java
+SendTxResult sendTxResult = null;
+try {
+	BigInteger tip = new BigInteger(String.valueOf(barTip.getProgress() + SEEK_BAR_OFFSET));
+	DeviceService deviceService = new BleDeviceService(wallet, bleWalletService);
+	sendTxResult = Dappley.sendBleDeviceTransaction(wallet.getAddress(), toAddress, amount, tip, deviceService);
+} catch (Exception e) {
+	Log.e(TAG, "transfer: ", e);
+}
+```
+
+返回值为true时表示转账成功。转账过程可能会受到网络通信影响，建议做好异常处理。
+
+### 蓝牙钱包进行智能合约交易
+> com.dappley.android.sdk.Dappley#sendBleDeviceTransactionWithContract(String fromAddress, String toAddress, BigInteger amount,  BigInteger tip, String contract, DeviceService deviceService) 
+
+从fromAddress调用contract，其中：
+- toAddress为收币地址;
+- amount为转账费用，指由fromAddress转入收币地址的代币;
+- tip为交易费用，目前还未做限制;
+- contract为合约调用内容;
+- deviceService为硬件服务.
+
+返回值为true时表示转账成功。
+
+### 蓝牙钱包进行智能合约模板交易
+> com.dappley.android.sdk.Dappley#sendBleDeviceDataTransactionWithContract(String fromAddress, String toAddress, BigInteger amount,  BigInteger tip, BigInteger gasLimit, BigInteger gasPrice, String contractTpl, DeviceService deviceService) 
+
+在contractTpl模板中填入设备产生的数据，然后从fromAddress调用填充后的合约，其中：
+- toAddress为收币地址;
+- amount为转账费用，指由fromAddress转入收币地址的代币;
+- tip为交易费用，目前还未做限制;
+- gasLimit为合约执行预计需要燃烧的Gas最大量;
+- gasPrice为合约执行使用的Gas单价;
+- contractTpl为合约模板;
+- deviceService为硬件服务.
+
+```java
+SendTxResult sendTxResult = null;
+try {
+	BigInteger tip = BigInteger.ZERO;
+
+	BleDeviceService bleDeviceService = new BleDeviceService(wallet, bleWalletService);
+	sendTxResult = Dappley.sendBleDeviceDataTransactionWithContract(wallet.getAddress(), contractAddressStep, baseFee, tip, gasLimit, gasPrice, contractTpl, bleDeviceService);
+} catch (Exception e) {
+	Log.e(TAG, "sendBleDeviceDataTransactionWithContract: ", e);
+}
+```
+返回值为true时表示转账成功。
+
+### 新建硬件钱包对象
+> com.dappley.java.core.service#DeviceWalletService(DeviceService deviceService)
+
+以硬件服务对象创建钱包服务对象，其中：
+- deviceService为硬件服务.
+
+返回值为硬件钱包服务对象
+
+### 硬件钱包对智能合约签名
+> com.dappley.java.core.service#newTransaction(List<Utxo> utxos, String toAddress, BigInteger amount, BigInteger tip, BigInteger gasLimit, BigInteger gasPrice, String contract)
+
+硬件钱包对contract签名，其中：
+- utxos为UTXO账户对象列表，
+- toAddress为收币地址;
+- amount为转账费用，指由fromAddress转入收币地址的代币;
+- tip为交易费用，目前还未做限制;
+- gasLimit为合约执行预计需要燃烧的Gas最大量;
+- gasPrice为合约执行使用的Gas单价;
+- contract为合约调用内容.
+
+```java
+BigInteger totalCost = getTotalUtxoCost(amount, tip, gasLimit, gasPrice);
+List<Utxo> utxos = UtxoManager.getSuitableUtxos(allUtxo, totalCost);
+
+DeviceWalletService deviceWalletService = new DeviceWalletService(deviceService);
+Transaction transaction = deviceWalletService.newTransaction(utxos, toAddress, amount, tip, gasLimit, gasPrice, contract);
+```
+返回值为已使用硬件钱包服务签名的交易内容
+
+### 硬件钱包设备智能合约交易
+> com.dappley.java.core.service#newDeviceDataTransaction(List<Utxo> utxos, String toAddress, BigInteger amount, BigInteger tip, BigInteger gasLimit, BigInteger gasPrice, String contractTemplate)
+
+在合约模板填入设备中产生的数据，然后硬件钱包对合约签名，其中：
+- utxos为UTXO账户对象列表，
+- toAddress为收币地址;
+- amount为转账费用，指由fromAddress转入收币地址的代币;
+- tip为交易费用，目前还未做限制;
+- gasLimit为合约执行预计需要燃烧的Gas最大量;
+- gasPrice为合约执行使用的Gas单价;
+- contractTemplate为合约模板.
+```java
+        BigInteger totalCost = getTotalUtxoCost(amount, tip, gasLimit, gasPrice);
+        List<Utxo> utxos = UtxoManager.getSuitableUtxos(allUtxo, totalCost);
+        DeviceWalletService deviceWalletService = new DeviceWalletService(deviceService);
+        Transaction transaction = deviceWalletService.newDeviceDataTransaction(utxos, toAddress, amount, tip, gasLimit, gasPrice, contractTpl);
+```
+
+返回值为已使用硬件钱包服务签名的交易内容
+
+### 扫描蓝牙钱包设备
+> com.dappley.android.bleservice.service#scanBtDevices(ScanCallback scanCallback)
+
+用于发现周围蓝牙设备，其中：
+- scanCallback为蓝牙扫描回调对象.
+
+### 停止扫描蓝牙钱包设备
+> com.dappley.android.bleservice.service#stopScanBtDevices(ScanCallback scanCallback)
+
+停止扫描周围蓝牙设备，其中：
+- scanCallback为蓝牙扫描回调对象.
+
+### 连接蓝牙设备
+> com.dappley.android.bleservice.service#connect(final String address)
+
+钱包服务对象连接蓝牙设备，其中：
+- address为蓝牙设备地址;
+
+### 初始化蓝牙设备
+> com.dappley.android.bleservice.service#initialize(final String address)
+
+钱包服务对象对蓝牙设备进行初始化，其中：
+- address为蓝牙设备地址;
+
+```java
+        public void onServiceConnected(ComponentName componentName, IBinder service) {
+            btWalletService = ((BleWalletService.LocalBinder) service).getService();
+            btWalletService.registerWalletCb(walletCallback);
+            runOnUiThread(()-> {
+                btWalletService.initialize(wallet.getBtAddress());
+            });
+        }
+```
+
+### 向蓝牙钱包服务对象注册回调对象
+> com.dappley.android.bleservice.service#registerWalletCb(BleWalletCallback cb)
+
+向蓝牙钱包服务对象注册回调对象，以便收到蓝牙钱包状态改变的通知，其中：
+- cb为蓝牙钱包服务BleWalletCallback回调对象.
+
+```java
+	@Override
+	public void onClick(View v) {
+		BtDeviceCallback callback = new BtDeviceCallback(parentActivity, device.getAddress(), btWalletService);;
+		btWalletService.registerWalletCb(callback);
+		btWalletService.connect(device.getAddress());
+	}
+```
+
+### 向蓝牙钱包服务对象注销回调对象
+> com.dappley.android.bleservice.service#unRegisterWalletCb(BleWalletCallback cb)
+
+取消向蓝牙钱包服务对象注册的回调对象，其中：
+- cb为蓝牙钱包服务BleWalletCallback回调对象.
+
+### 获取蓝牙钱包公钥
+> com.dappley.android.bleservice.service#readWalletPublicKey(String address)
+
+向蓝牙钱包服务对象发起获取公钥的申请，其中
+- address为钱包地址;
+
+返回值为CompletableFuture公钥对象。
+
+### 发起蓝牙钱包交易签名
+> com.dappley.android.bleservice.service#signHashData(String address, byte[] hash)
+
+向蓝牙钱包服务对象申请对转账或智能合约HASH值进行签名，其中
+- address为钱包地址;
+- hash为交易HASH值.
+
+返回值为DeviceResult签名值对象。
+
+
+### 发起蓝牙钱包设备交易签名
+> com.dappley.android.bleservice.service#signWithDeviceData(String address, List<DeviceInput> inputs)
+
+向蓝牙钱包服务对象申请签名，签名内容为转账/智能合约、并附带设备中产生的数据进行，其中
+- address为钱包地址;
+- inputs为交易内容各项值.
+
+返回值为DeviceResult签名值和设备数据对象。
+
 
 ## 开发者Demo
 [钱包SDK](https://github.com/dappley/dappley-java/tree/master/android/DappleyAndroid/app)项目包含了dappley-android-sdk提供的接口使用示例，开发者可以下载项目进行体验。
